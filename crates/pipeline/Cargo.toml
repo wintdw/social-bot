@@ -1,0 +1,24 @@
+[package]
+name = "social-bot-pipeline"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+social-bot-destinations = { path = "../destinations" }
+social-bot-domain = { path = "../domain" }
+social-bot-store = { path = "../store" }
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

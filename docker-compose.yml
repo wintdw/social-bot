@@ -1,0 +1,60 @@
+# social-bot (Rust): one long-lived service = operator UI + feed dashboard
+# (Axum on :8080 in the container, published on host :8083) + the built-in
+# refresh/scan/posting schedules (container-local via TZ). No host cron needed.
+# Publishing stays human-gated: the scan loop only queues drafts, and the posting
+# loop (publish.post_at) only posts drafts a human approved on /review.
+#
+# DATA LIVES ON THE HOST. ./data is bind-mounted so the queue, ledgers, media and
+# cached feed survive container rebuilds/removal. The container runs as uid/gid
+# 1000 (matching the host's ./data owner), so ./data needs no chown.
+# Different host uid? Rebuild with
+#   --build-arg UID=$(id -u) --build-arg GID=$(id -g)
+# and chown ./data to match.
+#
+# Examples:
+#   docker compose up -d --build          # build + start the service
+#   curl localhost:8083/                  # operator dashboard
+#   curl localhost:8083/health            # health JSON
+#   curl -X POST localhost:8083/refresh   # refresh the feed now
+#   docker compose logs -f                # follow scheduler runs
+#   docker compose run --rm --entrypoint social-bot social-bot whoami
+#   docker compose run --rm --entrypoint social-bot social-bot post --dry-run --message "..."
+services:
+  social-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    image: social-bot:latest
+    container_name: social-bot
+    restart: unless-stopped
+    # Let an in-flight post finish on `docker compose down`/redeploy. The app
+    # drains up to ~330s (a video upload is the slowest send), and Docker's
+    # default 10s would kill it after the post may already have gone out.
+    stop_grace_period: 390s
+    # Reach the host from inside the container — linkin-bot (the LinkedIn
+    # gateway, POST /post) publishes its port on the host at host:8082.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      TZ: Asia/Ho_Chi_Minh        # schedule hours + feed timestamps are container-local
+      SOCIAL_BOT_HOME: /app
+      SOCIAL_BOT_BIND: 0.0.0.0:8080
+      # The token comes from credentials.yaml (mounted below); this overrides
+      # it when set.
+      SOCIAL_BOT_TOKEN: ${SOCIAL_BOT_TOKEN:-}
+    ports:
+      # The reverse proxy for social.atento.vn runs on another host
+      # (192.168.1.250) and reaches this service over the LAN; it terminates
+      # TLS and basic auth. The service itself is unauthenticated, so keep 8083
+      # off the public internet with a host firewall. Do not bind loopback:
+      # the proxy cannot reach it there.
+      - "0.0.0.0:8083:8080"      # 8083 on the host (voz-bot 8080, otofun-bot 8081, linkin-bot 8082)
+    volumes:
+      - ./data:/app/data
+      # config.yaml is read at startup; mount it so page_id edits need no rebuild.
+      - ./config.yaml:/app/config.yaml:ro
+      # The access token lives here — git-ignored, never baked into the image.
+      - ./credentials.yaml:/app/credentials.yaml:ro

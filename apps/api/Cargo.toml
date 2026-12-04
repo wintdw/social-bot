@@ -1,0 +1,37 @@
+[package]
+name = "social-bot-api"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "social_bot_api"
+path = "src/lib.rs"
+
+[[bin]]
+name = "social-bot-serve"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+axum.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+social-bot-destinations = { path = "../../crates/destinations" }
+social-bot-domain = { path = "../../crates/domain" }
+social-bot-pipeline = { path = "../../crates/pipeline" }
+social-bot-store = { path = "../../crates/store" }
+social-bot-web = { path = "../../crates/web" }
+tokio.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tower.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Content Factory — styleframe</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f3ed;
+  --surface: #ffffff;
+  --surface-2: #f1ece2;
+  --fg: #171a19;
+  --ink-2: #39423e;
+  --muted: #616963;
+  --border: #e1dacd;
+  --border-strong: #cbc2b1;
+  --accent: #0e6b64;
+  --accent-2: #0b5852;
+  --accent-soft: #dcece9;
+  --accent-fg: #ffffff;
+  --badge-ink-base: #171a19;
+  --badge-ink-mix: 86%;
+  --danger: #b03628;
+  --ok: #2c7a4b;
+  --warn: #9c6200;
+  --radius: 7px;
+  --radius-sm: 4px;
+  --radius-lg: 12px;
+  --shadow: 0 1px 2px rgba(23, 26, 25, .05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1312;
+    --surface: #171c1b;
+    --surface-2: #1e2524;
+    --fg: #e9e6df;
+    --ink-2: #c6cbc7;
+    --muted: #969e99;
+    --border: #28302e;
+    --border-strong: #3a4541;
+    --accent: #46b3a6;
+    --accent-2: #6ac7bb;
+    --accent-soft: #16302c;
+    --accent-fg: #06201d;
+    --badge-ink-mix: 100%;
+    --danger: #e6756a;
+    --ok: #58be7c;
+    --warn: #d9a63f;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+       background: radial-gradient(1200px 600px at 100% -10%,
+                     color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%),
+                   var(--bg);
+       color: var(--fg); margin: 0 auto; padding: 0 1rem 4rem;
+       max-width: 78rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+h1 { font-size: 1.6rem; margin: 0; line-height: 1.25; letter-spacing: -.02em; font-weight: 650; }
+h2 { font-size: 1rem; margin: 0; line-height: 1.3; font-weight: 650; }
+h3 { font-size: .9rem; margin: .75rem 0 0; font-weight: 650; }
+p { margin: 0; }
+
+/* ---------- top bar ---------- */
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem;
+      min-height: 62px; padding: .6rem 0; margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border); }
+nav .brand { display: flex; align-items: center; gap: .75rem; text-decoration: none;
+             color: inherit; }
+nav .brand-mark { width: 34px; height: 34px; border-radius: var(--radius); display: grid;
+                  place-items: center; background: var(--accent); color: var(--accent-fg);
+                  font-weight: 800; font-size: 1rem; flex: 0 0 auto;
+                  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-fg) 18%, transparent); }
+nav .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+nav .brand-eyebrow { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase;
+                     color: var(--muted); font-weight: 650; }
+nav .brand-name { font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+nav .links { display: flex; flex-wrap: wrap; gap: .25rem; margin-left: auto; }
+nav a.tab { padding: .6rem .85rem; min-height: 44px; display: inline-flex; align-items: center;
+            border-radius: var(--radius); text-decoration: none; color: var(--ink-2);
+            font-weight: 550; position: relative; }
+nav a.tab:hover { background: var(--surface-2); color: var(--fg); }
+nav a[aria-current="page"] { color: var(--accent); font-weight: 700; }
+nav a[aria-current="page"]::after { content: ""; position: absolute; left: .85rem;
+            right: .85rem; bottom: .3rem; height: 2px; background: var(--accent);
+            border-radius: 2px; }
+
+/* ---------- status dots + pills ---------- */
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted);
+       display: inline-block; flex: 0 0 auto; }
+.dot-ok { background: var(--ok); }
+.dot-warn { background: var(--warn); }
+.dot-danger { background: var(--danger); }
+.pill { display: inline-flex; align-items: center; gap: .4rem; font-size: .78rem;
+        border: 1px solid var(--border); background: var(--surface); color: var(--ink-2);
+        padding: .2rem .6rem; border-radius: 999px; white-space: nowrap;
+        font-variant-numeric: tabular-nums; }
+/* The draft that goes out next, in the post queue: the same accent tint the
+   pipeline strip gives the stage you are working on now. */
+.pill.is-next { border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+                background: var(--accent-soft);
+                color: color-mix(in srgb, var(--accent) 78%, var(--fg)); font-weight: 650; }
+
+/* ---------- page header ---------- */
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+         gap: 1rem; margin-bottom: 1.5rem; }
+header .sub, .meta { color: var(--muted); font-size: .85rem; margin-top: .25rem;
+                     font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); font-size: .85rem; }
+.empty { color: var(--muted); }
+.excerpt { color: var(--ink-2); font-size: .85rem; }
+.head-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .4rem; }
+.head-meta .next { margin-left: auto; font-size: .85rem; text-decoration: none; }
+.head-meta .next:hover { text-decoration: underline; }
+.back, .crumbs { display: inline-block; margin-bottom: .5rem; font-size: .85rem;
+                 color: var(--muted); text-decoration: none; }
+.back:hover, .crumbs:hover { color: var(--fg); }
+
+/* ---------- notices ---------- */
+.notice { padding: .7rem .9rem; margin-bottom: 1rem; border: 1px solid var(--border);
+          border-left: 4px solid var(--muted); border-radius: var(--radius);
+          background: var(--surface); }
+.notice-ok { border-left-color: var(--ok); }
+.notice-warn { border-left-color: var(--warn); }
+.notice-error { border-left-color: var(--danger); }
+.lint-list { margin: .5rem 0 0; padding-left: 1.1rem; display: grid; gap: .25rem;
+             font-size: .85rem; color: var(--ink-2); }
+
+/* ---------- pipeline strip ---------- */
+.pipeline { display: grid; grid-template-columns: repeat(4, 1fr);
+            border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden;
+            background: var(--surface); box-shadow: var(--shadow); margin-bottom: 1.5rem; }
+.stage { padding: 1rem 1rem .85rem; position: relative; border-right: 1px solid var(--border); }
+.stage:last-child { border-right: 0; }
+.stage-name { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase;
+              color: var(--muted); font-weight: 700; display: flex; align-items: center;
+              gap: .4rem; }
+.stage-num { font-size: 2.1rem; font-weight: 750; letter-spacing: -.03em; line-height: 1.15;
+             margin-top: .4rem; font-variant-numeric: tabular-nums; }
+.stage-sub { font-size: .8rem; color: var(--muted); margin-top: .15rem;
+             font-variant-numeric: tabular-nums; }
+.stage.is-focus { background: var(--accent-soft); }
+.stage.is-focus .stage-num, .stage.is-focus .stage-name { color: var(--accent); }
+.stage.is-focus .stage-sub { color: color-mix(in srgb, var(--accent) 72%, var(--fg)); }
+.stage + .stage::before { content: ""; position: absolute; left: -5px; top: 50%; width: 8px;
+              height: 8px; border-top: 1.5px solid var(--border-strong);
+              border-right: 1.5px solid var(--border-strong);
+              transform: translateY(-50%) rotate(45deg); background: var(--surface); }
+
+/* ---------- layout ---------- */
+.cols { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+        gap: 1.5rem; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+.panel { border: 1px solid var(--border); border-radius: var(--radius-lg);
+         background: var(--surface); box-shadow: var(--shadow); min-width: 0; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+              padding: .75rem 1rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.panel-head .label, .section-label { font-size: .7rem; letter-spacing: .12em;
+              text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.panel-body { padding: 1rem; }
+.section-label { display: block; margin-bottom: .75rem; }
+
+/* ---------- stat cards (status) ---------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+         gap: .75rem; margin-bottom: 1.5rem; }
+.card { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: .7rem .9rem;
+        background: var(--surface); box-shadow: var(--shadow); }
+.card .num { font-size: 1.6rem; font-weight: 750; line-height: 1.2; letter-spacing: -.02em;
+             font-variant-numeric: tabular-nums; }
+.card .label { font-size: .8rem; color: var(--muted); }
+.card .sub { font-size: .78rem; color: var(--muted); margin-top: .15rem; }
+
+/* ---------- attention list ---------- */
+.attn { display: flex; flex-direction: column; }
+.attn-row { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem;
+            border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.attn-row:last-child { border-bottom: 0; }
+.attn-ico { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+            flex: 0 0 auto; font-size: .8rem; font-weight: 800;
+            background: var(--surface-2); color: var(--ink-2); }
+.attn-ico.act { background: var(--accent); color: var(--accent-fg); }
+.attn-ico.warn { background: color-mix(in srgb, var(--warn) 18%, transparent);
+                 color: var(--warn); }
+.attn-text { flex: 1 1 14rem; min-width: 0; }
+.attn-text strong { font-weight: 650; }
+.attn-text .small { display: block; color: var(--muted); font-size: .8rem; }
+
+/* ---------- scheduler rows + key/value ---------- */
+.sched, .kv { display: flex; flex-direction: column; }
+.sched-row { display: grid; grid-template-columns: 12px 1fr auto; align-items: center;
+             gap: .75rem; padding: .7rem 1rem; border-bottom: 1px solid var(--border); }
+.sched-row:last-child { border-bottom: 0; }
+.sched-name { font-weight: 600; min-width: 0; }
+.sched-name .small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
+.sched-when { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums;
+              text-align: right; white-space: nowrap; }
+.kv-row { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem;
+          padding: .5rem 0; border-bottom: 1px dashed var(--border); }
+.kv-row:last-child { border-bottom: 0; }
+.kv-row dt { color: var(--muted); font-size: .85rem; }
+.kv-row dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums;
+             text-align: right; }
+
+/* ---------- image job rows ---------- */
+/* Rows, not a table: the job panel is a narrow column, where a five-column
+   table wrapped the id, the badge, and the timestamps to unreadable pieces. */
+.joblist { display: flex; flex-direction: column; }
+.job { display: grid; gap: .3rem; padding: .7rem 1rem; min-width: 0;
+       border-bottom: 1px solid var(--border); }
+.job:last-child { border-bottom: 0; }
+.job-top { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.job-name { min-width: 0; font-weight: 650; font-size: .85rem; color: var(--fg);
+            text-decoration: none; overflow: hidden; text-overflow: ellipsis;
+            white-space: nowrap; }
+.job-name:hover { text-decoration: underline; }
+.job-meta { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.job-error { font-size: .78rem; color: var(--danger); overflow-wrap: anywhere; }
+
+/* ---------- controls ---------- */
+.controls, .cmdbar, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.controls { margin-bottom: 1.5rem; }
+.toolbar { margin-bottom: 1rem; }
+.toolbar .spacer { margin-left: auto; }
+button, .btn { font: inherit; display: inline-flex; align-items: center; justify-content: center;
+               gap: .4rem; min-height: 2.75rem; padding: .5rem 1rem; border-radius: var(--radius);
+               border: 1px solid var(--border-strong); background: var(--surface); color: var(--fg);
+               cursor: pointer; text-decoration: none; font-weight: 600;
+               transition: background .14s ease, border-color .14s ease; }
+button:hover, .btn:hover { background: var(--surface-2); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.btn-primary, button.btn-primary { background: var(--accent); border-color: var(--accent);
+               color: var(--accent-fg); }
+.btn-primary:hover, button.btn-primary:hover { background: var(--accent-2);
+               border-color: var(--accent-2); }
+.btn-quiet { background: transparent; border-color: transparent; color: var(--ink-2);
+             font-weight: 550; }
+.btn-quiet:hover { background: var(--surface-2); color: var(--fg); }
+.btn-danger { background: transparent; color: var(--danger);
+              border-color: color-mix(in srgb, var(--danger) 42%, var(--border)); }
+.btn-danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.btn-sm { min-height: 2.25rem; padding: .35rem .75rem; font-size: .85rem; }
+form { display: inline; }
+.form-block { display: block; }
+
+/* ---------- filters: status as a segmented control, source as chips ---------- */
+.filters { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.25rem; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.filter-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em;
+                color: var(--muted); font-weight: 700; min-width: 3.6rem; }
+.seg { display: inline-flex; max-width: 100%; border: 1px solid var(--border);
+       border-radius: 999px; background: var(--surface); padding: 3px;
+       overflow-x: auto; scrollbar-width: none; }
+.seg::-webkit-scrollbar { display: none; }
+.seg-item { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .9rem;
+            min-height: 2.25rem; border-radius: 999px; font-size: .85rem; font-weight: 600;
+            text-decoration: none; color: var(--ink-2); background: transparent;
+            white-space: nowrap; flex: 0 0 auto; }
+.seg-item:hover { background: var(--surface-2); color: var(--fg); }
+.seg-item[aria-current="true"] { background: var(--accent); color: var(--accent-fg); }
+.seg-item .count { font-variant-numeric: tabular-nums; opacity: .75; font-size: .8rem; }
+.seg-item[aria-current="true"] .count { opacity: .88; }
+.chip { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .7rem;
+        min-height: 2.75rem; border: 1px solid var(--border); border-radius: 999px;
+        font-size: .82rem; text-decoration: none; color: var(--ink-2);
+        background: var(--surface); }
+.chip:hover { background: var(--surface-2); color: var(--fg); }
+.chip-active { background: var(--accent); border-color: var(--accent); color: var(--accent-fg);
+               font-weight: 600; }
+.chip .count { font-size: .72rem; opacity: .75; font-variant-numeric: tabular-nums; }
+.chip-active .count { opacity: .88; }
+/* A chip that is a checkbox or radio (the destination and video-placement
+   pickers): the pill IS the control, so the native box is visually hidden but
+   stays focusable — :has() still reads its checked state without a separate
+   "active" class. */
+label.chip { cursor: pointer; position: relative; }
+label.chip input[type=checkbox], label.chip input[type=radio] { position: absolute;
+        opacity: 0; width: 1px; height: 1px; margin: 0; }
+label.chip:has(input:checked) { background: var(--accent); border-color: var(--accent);
+        color: var(--accent-fg); font-weight: 600; }
+label.chip:has(input:focus-visible) { outline: 2px solid var(--accent);
+        outline-offset: 2px; }
+.search-form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+               margin-bottom: 1rem; }
+.field-inline { display: inline-flex; align-items: center; gap: .5rem; }
+
+/* ---------- form controls ---------- */
+.field { margin: .85rem 0; }
+.field label, .field-label { display: block; font-size: .7rem; font-weight: 700;
+        letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+        margin-bottom: .4rem; }
+/* A checkbox chip living inside a `.field` (the destination picker): the rule
+   above styles plain field labels, and without this the chip flattens into one
+   — a full-width block with the text stuck at the top instead of centred in
+   the pill — so the chip's own presentation is re-asserted here. */
+.field label.chip { display: inline-flex; align-items: center; font-size: .82rem;
+        font-weight: 600; letter-spacing: normal; text-transform: none;
+        color: var(--ink-2); margin-bottom: 0; }
+textarea, input[type=text], input[type=search], select {
+        font: inherit; width: 100%; padding: .55rem .6rem; color: var(--fg);
+        border-radius: var(--radius); border: 1px solid var(--border);
+        background: var(--surface-2); }
+input[type=search], select { min-height: 2.75rem; }
+textarea { min-height: 14rem; resize: vertical; line-height: 1.6; }
+.field-hint { font-size: .78rem; color: var(--muted); margin-top: .3rem; }
+.countbar { display: flex; align-items: center; gap: .75rem; margin-top: .4rem;
+            font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums;
+            flex-wrap: wrap; }
+img.preview { max-width: 100%; border-radius: var(--radius-lg); }
+
+/* ---------- badges: state carried by colour AND a dot AND the label ---------- */
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: .7rem;
+         text-transform: uppercase; letter-spacing: .04em; font-weight: 700;
+         padding: .15rem .5rem; border-radius: 999px; white-space: nowrap;
+         border: 1px solid color-mix(in srgb, var(--badge, var(--muted)) 42%, transparent);
+         background: color-mix(in srgb, var(--badge, var(--muted)) 12%, transparent);
+         color: var(--badge, var(--muted));
+         color: color-mix(in srgb, var(--badge, var(--muted)) var(--badge-ink-mix),
+                          var(--badge-ink-base)); }
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%;
+                 background: currentColor; flex: 0 0 auto; }
+.badge-extracted { --badge: var(--warn); }
+.badge-ai-draft, .badge-approved { --badge: var(--accent); }
+.badge-posted, .badge-public { --badge: var(--ok); }
+.badge-rejected { --badge: var(--danger); }
+.badge-private { --badge: var(--warn); }
+.badge-valid { --badge: var(--ok); }
+.badge-invalid { --badge: var(--danger); }
+.badge-unknown, .badge-running, .badge-skipped { --badge: var(--warn); }
+.badge-done, .badge-no-change { --badge: var(--ok); }
+.badge-failed { --badge: var(--danger); }
+.badge-source { --badge: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 600; }
+.badge-source::before { display: none; }
+
+/* ---------- tables ---------- */
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: .5rem; vertical-align: top;
+         border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+th { font-size: .75rem; color: var(--muted); font-weight: 700;
+     text-transform: uppercase; letter-spacing: .08em; }
+td { font-variant-numeric: tabular-nums; }
+td a, .permalink { word-break: break-all; }
+a.permalink { font-size: .82rem; }
+
+/* ---------- queue + feed rows (shared) ---------- */
+.qlist { display: flex; flex-direction: column; }
+.qrow { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 1rem;
+        align-items: center; padding: .75rem 1rem; border-bottom: 1px solid var(--border);
+        text-decoration: none; color: inherit; }
+.qrow:last-child { border-bottom: 0; }
+.qrow:hover { background: var(--surface-2); }
+.qthumb { width: 76px; height: 57px; border-radius: var(--radius-sm); overflow: hidden;
+          position: relative; background: linear-gradient(135deg, var(--surface-2),
+                      color-mix(in srgb, var(--accent) 16%, var(--surface-2))); }
+.qthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qthumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* A video row is Reel or feed video: the clip paints its own first frame, and
+   the play glyph marks the row as motion at a glance. */
+.qthumb.video::after { content: "▶"; position: absolute; inset: 0; display: grid;
+        place-items: center; pointer-events: none; color: var(--accent-fg);
+        background: color-mix(in srgb, var(--bg) 22%, transparent); font-size: .8rem; }
+.qthumb.empty { background: repeating-linear-gradient(45deg, transparent, transparent 7px,
+                      color-mix(in srgb, var(--border) 55%, transparent) 7px,
+                      color-mix(in srgb, var(--border) 55%, transparent) 8px); }
+.qthumb.empty::after { content: "no image"; position: absolute; inset: 0; display: grid;
+        place-items: center; font-size: .62rem; letter-spacing: .04em; color: var(--muted);
+        font-weight: 600; }
+.qbody { min-width: 0; }
+.qtitle { display: block; font-weight: 650; letter-spacing: -.01em; }
+.qmeta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; color: var(--muted);
+         font-size: .8rem; margin-top: .3rem; }
+.qpreview { display: block; color: var(--ink-2); font-size: .85rem; margin-top: .35rem;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qgo { color: var(--muted); font-size: 1rem; text-decoration: none; }
+.qrow:hover .qgo { color: var(--accent); }
+
+/* ---------- queue reorder (managed rows) ---------- */
+/* A managed row is a div wrapping the row link plus its order controls: a
+   control cannot live inside an <a>. Used by the post queue page, the one
+   place the order is set. */
+.qrow-manage { grid-template-columns: minmax(0, 1fr) auto; }
+.qrow-manage.qrow-dragging { opacity: .5; }
+.qrow-main { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 1rem;
+             align-items: center; text-decoration: none; color: inherit; min-width: 0; }
+.qmove { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+         gap: .4rem; }
+.qmove form { display: inline-flex; gap: .25rem; }
+.qgrip { cursor: grab; color: var(--muted); user-select: none; letter-spacing: -.12em;
+         font-size: 1.1rem; line-height: 1; padding: 0 .15rem; }
+.qmove-form { display: flex; flex-wrap: wrap; gap: .5rem; }
+.qorder { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column;
+          gap: .4rem; }
+.qorder li { display: flex; align-items: baseline; gap: .5rem; font-size: .85rem;
+             color: var(--muted); min-width: 0; }
+.qorder li.is-current { color: var(--fg); font-weight: 650; }
+.qrank { font-variant-numeric: tabular-nums; min-width: 1.25rem; }
+.qname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The post queue's footer: the reorder hint on the left, the queue-level control
+   on the right. Sits under the rows the way .pager sits under the review list. */
+.qfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+         gap: .75rem; padding: .75rem 1rem; border-top: 1px solid var(--border);
+         color: var(--muted); font-size: .85rem; }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+         padding: .75rem 1rem; color: var(--muted); font-size: .85rem; flex-wrap: wrap;
+         border-top: 1px solid var(--border); }
+/* ---------- draft detail ---------- */
+.detail-grid, .detail { display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.5rem;
+        align-items: start; }
+.hero { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border);
+        background: var(--surface-2); margin-bottom: 1.5rem; }
+/* Full image, never cropped: every post image is portrait 1080x1350, and the
+   operator must see exactly what will post — a 16:9 cover cut the title off. */
+.hero img { display: block; width: 100%; height: auto; }
+.hero video { display: block; width: 100%; height: auto; background: var(--surface-2); }
+.composer { padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+.masthead { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.rail-block { padding: 1rem; border-bottom: 1px solid var(--border); }
+.rail-block:last-child { border-bottom: 0; }
+.rail-block p { margin: .4rem 0; }
+.notes { background: var(--surface-2); border-radius: var(--radius); padding: .75rem;
+         font-size: .85rem; color: var(--ink-2); }
+.post-preview { border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden;
+              background: var(--surface); }
+.post-preview .head { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; }
+.post-preview .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent);
+              color: var(--accent-fg); display: grid; place-items: center; font-weight: 800;
+              flex: 0 0 auto; }
+.post-preview .meta { display: grid; gap: .15rem; }
+.post-preview .name { font-weight: 700; }
+.post-preview .when { color: var(--muted); font-size: .8rem; }
+.post-preview .body { padding: 0 1rem .5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.post-preview .tags { padding: .5rem 1rem .75rem; color: var(--accent); overflow-wrap: anywhere;
+              border-top: 1px solid var(--border); font-size: .85rem; font-weight: 600; }
+.post-preview .media { width: 100%; height: auto; display: block;
+              border-top: 1px solid var(--border); }
+.action-bar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap;
+              gap: .5rem; align-items: center; margin-top: 1.5rem; padding: .8rem .2rem;
+              background: color-mix(in srgb, var(--bg) 88%, transparent);
+              border-top: 1px solid var(--border); backdrop-filter: blur(8px); }
+.action-bar .spacer { margin-left: auto; }
+.action-bar .hint { color: var(--muted); font-size: .8rem; }
+
+/* ---------- compose tool groups ---------- */
+/* The Compose panel's secondary controls, grouped under a small label so the
+   sticky action bar carries only the terminal actions (post / approve / save /
+   reject). A tool that acts on a field sits under it. */
+.toolgroup { display: flex; flex-direction: column; gap: .5rem; padding-top: 1rem;
+             border-top: 1px dashed var(--border); }
+.toolgroup-label { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
+                   color: var(--muted); font-weight: 700; }
+
+/* ---------- stepper ---------- */
+.stepper { display: flex; flex-direction: column; }
+.step { display: grid; grid-template-columns: 20px 1fr; gap: .75rem; padding-bottom: .75rem;
+        position: relative; }
+.step:last-child { padding-bottom: 0; }
+.step::before { content: ""; position: absolute; left: 9px; top: 20px; bottom: -2px; width: 1.5px;
+        background: var(--border); }
+.step:last-child::before { display: none; }
+.step-dot { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+        border: 1.5px solid var(--border-strong); background: var(--surface); font-size: .65rem;
+        color: transparent; z-index: 1; }
+.step.is-done .step-dot { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.step.is-now .step-dot { background: var(--accent); border-color: var(--accent);
+        color: var(--accent-fg); }
+.step-name { font-weight: 600; font-size: .85rem; }
+.step-name .small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
+.step.is-now .step-name { color: var(--accent); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1040px) {
+  .pipeline { grid-template-columns: repeat(2, 1fr); }
+  .stage:nth-child(2) { border-right: 0; }
+  .stage:nth-child(3), .stage:nth-child(4) { border-top: 1px solid var(--border); }
+  .stage + .stage::before { display: none; }
+  .cols, .detail-grid, .detail { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  body { padding: 0 .75rem 3rem; }
+  nav .links { order: 3; width: 100%; margin-left: 0; overflow-x: auto; }
+  h1 { font-size: 1.3rem; }
+  .pipeline { grid-template-columns: 1fr; }
+  .stage { border-right: 0; border-top: 1px solid var(--border); }
+  .stage:first-child { border-top: 0; }
+  .stage-num { font-size: 1.7rem; }
+  .qrow { grid-template-columns: 56px minmax(0, 1fr); }
+  .qthumb { width: 56px; height: 44px; }
+  .qgo { display: none; }
+
+  .qrow-manage { grid-template-columns: minmax(0, 1fr); }
+  .qrow-main { grid-template-columns: 56px minmax(0, 1fr); }
+  .qmove { justify-content: flex-start; }
+
+  .toolbar { align-items: stretch; }
+  .seg { width: 100%; }
+  .field-inline { flex: 1 1 100%; }
+  input[type=search], select { width: 100%; }
+  .toolbar .spacer { margin-left: 0; }
+  .action-bar .spacer { margin-left: 0; }
+}
+
+/* ---------- styleframe chrome (docs only) ---------- */
+.sf-note { color: var(--muted); font-size: .85rem; margin: .25rem 0 1rem; }
+.sf-note code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--surface-2); padding: .1rem .35rem; border-radius: var(--radius-sm); }
+.sf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem;
+  margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+.sf-tab { font: inherit; font-weight: 600; color: var(--ink-2); background: transparent;
+  border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: .6rem .85rem;
+  min-height: 44px; cursor: pointer; }
+.sf-tab:hover { color: var(--fg); background: var(--surface-2); }
+.sf-tab[aria-current="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.sf-view { display: none; }
+.sf-view.is-active { display: block; }
+.sf-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem;
+  align-items: start; }
+.sf-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: .75rem; }
+.sf-swatch { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.sf-chip { width: 34px; height: 34px; border-radius: var(--radius); flex: 0 0 auto;
+  border: 1px solid var(--border-strong); }
+.sf-swatch-text { display: flex; flex-direction: column; min-width: 0; }
+.sf-token { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .78rem; }
+.sf-desc { color: var(--muted); font-size: .78rem; }
+.sf-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+@media (max-width: 1040px) { .sf-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">A</span><span class="brand-text"><span class="brand-eyebrow">Atento Education</span><span class="brand-name">Social Content Factory</span></span></a><span class="links"><a class="tab" href="/">Factory</a><a class="tab" href="/review">Review queue</a><a class="tab" href="/queue">Post queue</a><a class="tab" href="/publish">Published</a><a class="tab" href="/status">Status</a></span></nav>
+<p class="sf-note">Styleframe — every operator page rendered by the app's own code, plus the design foundations. Reference snapshot generated before the Rust port; not regenerated.</p>
+<nav class="sf-bar" aria-label="Styleframe sections"><button class="sf-tab" type="button" data-view="factory" aria-current="true">Factory</button><button class="sf-tab" type="button" data-view="review-queue" aria-current="false">Review queue</button><button class="sf-tab" type="button" data-view="draft" aria-current="false">Draft</button><button class="sf-tab" type="button" data-view="post-queue" aria-current="false">Post queue</button><button class="sf-tab" type="button" data-view="published" aria-current="false">Published</button><button class="sf-tab" type="button" data-view="status" aria-current="false">Status</button><button class="sf-tab" type="button" data-view="feed" aria-current="false">Feed</button><button class="sf-tab" type="button" data-view="foundations" aria-current="false">Foundations</button></nav>
+<section class="sf-view is-active" id="sf-factory"><header><div><h1>Factory</h1><div class="sub">Atento Education · generated 2026-09-10 12:00 +07</div></div><div class="cmdbar"><form method="post" action="/refresh"><button type="submit">Refresh feed</button></form><form method="post" action="/scan"><button type="submit">Scan sources</button></form><form method="post" action="/publish/run"><button type="submit">Post approved now</button></form><form method="post" action="/publish/pause"><button type="submit">Pause posting</button></form></div></header><div class="pipeline" role="group" aria-label="Pipeline stages"><div class="stage"><div class="stage-name"><span class="dot-ok" aria-hidden="true"></span>Sources</div><div class="stage-num">5</div><div class="stage-sub">next scan 2026-09-11 06:00</div></div><div class="stage is-focus"><div class="stage-name"><span class="dot-warn" aria-hidden="true"></span>Queue</div><div class="stage-num">61</div><div class="stage-sub">waiting for review · 62 total</div></div><div class="stage"><div class="stage-name"><span class="dot-ok" aria-hidden="true"></span>Approved</div><div class="stage-num">2</div><div class="stage-sub">next post 2026-09-10 19:51</div></div><div class="stage"><div class="stage-name"><span class="dot-ok" aria-hidden="true"></span>Published</div><div class="stage-num">1</div><div class="stage-sub">all time</div></div></div><div class="cols"><div class="stack"><section class="panel"><div class="panel-head"><span class="label">Needs attention</span><span class="pill">3 item(s)</span></div><div class="attn"><div class="attn-row"><span class="attn-ico act" aria-hidden="true">61</span><span class="attn-text"><strong>61 draft(s) waiting for review</strong><span class="small">62 in the queue · nothing posts until a human approves it</span></span><a class="btn btn-primary btn-sm" href="/review">Open queue</a></div><div class="attn-row"><span class="attn-ico warn" aria-hidden="true">!</span><span class="attn-text"><strong>LinkedIn gateway unreachable</strong><span class="small">linkedin: cannot reach the gateway: connection refused · critical</span></span><a class="btn btn-quiet btn-sm" href="/status">Inspect</a></div><div class="attn-row"><span class="attn-ico warn" aria-hidden="true">!</span><span class="attn-text"><strong>Nothing published recently</strong><span class="small">no public post for 2.1 d while 2 approved draft(s) wait · warning</span></span><a class="btn btn-quiet btn-sm" href="/status">Inspect</a></div></div></section><section class="panel"><div class="panel-head"><span class="label">Facebook feed</span><span class="pill">3 cached</span></div><div class="qlist"><a class="qrow" href="https://www.facebook.com/1148652808337860_122135960000000001"><span class="qthumb"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2VjZTkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZTZiNjQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjEzMCIgcj0iNzIiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMzAiLz48cmVjdCB4PSIyNzAiIHk9IjE5NiIgd2lkdGg9IjI1MCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNDAiLz48cmVjdCB4PSIyNzAiIHk9IjIyOCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMjgiLz48L3N2Zz4=" alt="" loading="lazy"></span><span class="qbody"><span class="qtitle">Ai cũng nói: muốn làm tốt thì phải hiểu hết codebase của mình. Ở codebase nhỏ,…</span><span class="qmeta"><span class="pill">[Học cùng Atento]</span><time datetime="2026-09-09T12:51:00+00:00">2026-09-09 19:51 +07</time></span></span><span class="qgo" aria-hidden="true">›</span></a><a class="qrow" href="https://www.facebook.com/1148652808337860_122135000000000002"><span class="qthumb empty" aria-hidden="true"></span><span class="qbody"><span class="qtitle">Giờ này chiều mai là seminar “Agentic AI for business: from idea to product” đã…</span><span class="qmeta"><span class="pill">[Đọc báo cùng Atento]</span><time datetime="2026-09-04T08:01:00+00:00">2026-09-04 15:01 +07</time></span></span><span class="qgo" aria-hidden="true">›</span></a><a class="qrow" href="https://www.facebook.com/1148652808337860_122135000000000003"><span class="qthumb empty" aria-hidden="true"></span><span class="qbody"><span class="qtitle">(no text — added_photos post)</span><span class="qmeta"><time datetime="2026-08-28T04:47:00+00:00">2026-08-28 11:47 +07</time></span></span><span class="qgo" aria-hidden="true">›</span></a></div></section></div><div class="stack"><section class="panel"><div class="panel-head"><span class="label">Schedulers</span><span class="pill">5 source(s)</span></div><div class="sched"><div class="sched-row"><span class="dot-ok" aria-hidden="true"></span><span class="sched-name">Feed refresh<span class="small">last run ok · last 2026-09-10 07:00:00 · at 07:00, 19:00</span></span><span class="sched-when">next 2026-09-10 19:00</span></div><div class="sched-row"><span class="dot-ok" aria-hidden="true"></span><span class="sched-name">Source scan<span class="small">last run ok · last 2026-09-10 06:00:00 · at 06:00</span></span><span class="sched-when">next 2026-09-11 06:00</span></div><div class="sched-row"><span class="dot-warn" aria-hidden="true"></span><span class="sched-name">Post schedule<span class="small">not run yet · last — · at 19:30-21:00 · next up A Guide to Application Networking Basics (a-guide-to-application-networking-basics)</span></span><span class="sched-when">next 2026-09-10 19:51</span></div><div class="sched-row"><span class="dot dot-ok" aria-hidden="true"></span><span class="sched-name">Next post<span class="small">A Guide to Application Networking Basics (a-guide-to-application-networking-basics)</span></span><span class="sched-when">2026-09-10 19:51</span></div></div></section><section class="panel"><div class="panel-head"><span class="label">Ledger</span></div><div class="panel-body"><dl class="kv"><div class="kv-row"><dt>Seen items</dt><dd>62</dd></div><div class="kv-row"><dt>Drafts total</dt><dd>62</dd></div><div class="kv-row"><dt>Open drafts</dt><dd>61</dd></div><div class="kv-row"><dt>Published</dt><dd>1</dd></div><div class="kv-row"><dt>Min interval (days)</dt><dd>2</dd></div></dl></div></section></div></div></section><section class="sf-view" id="sf-review-queue"><header><div><h1>Review queue</h1><div class="sub">61 of 62 open draft(s) · generated 2026-09-10 12:00 +07</div></div><div class="cmdbar"><form method="post" action="/scan"><button type="submit" class="btn-primary">Scan sources now</button></form></div></header><form class="search-form" method="get" action="/review"><input type="hidden" name="per_page" value="7"><span class="field-inline"><label class="filter-label" for="q">Search</label><input type="search" id="q" name="q" value="" placeholder="Title, excerpt, or caption…"></span><span class="field-inline"><label class="filter-label" for="sort">Sort</label><select id="sort" name="sort"><option value="newest" selected>Newest first</option><option value="oldest">Oldest first</option></select></span><button type="submit" class="btn btn-sm">Apply</button></form><div class="filters"><div class="filter-row"><span class="filter-label">Status</span><span class="seg"><a class="seg-item" href="/review" aria-current="true">All<span class="count">62</span></a><a class="seg-item" href="/review?status=extracted">Extracted<span class="count">0</span></a><a class="seg-item" href="/review?status=ai_draft">AI draft<span class="count">59</span></a><a class="seg-item" href="/review?status=approved">Approved<span class="count">2</span></a></span></div><div class="filter-row"><span class="filter-label">Source</span><a class="chip chip-active" href="/review" aria-current="true">All<span class="count">62</span></a><a class="chip" href="/review?source=atento-blog">atento-blog<span class="count">8</span></a><a class="chip" href="/review?source=bytebytego">bytebytego<span class="count">12</span></a><a class="chip" href="/review?source=martinfowler">martinfowler<span class="count">12</span></a><a class="chip" href="/review?source=seangoedecke">seangoedecke<span class="count">29</span></a></div></div><section class="panel"><div class="panel-head"><span class="label">Queue</span><div class="pager"><span>Showing 1–7 / 61</span><span class="cmdbar"><span class="pill">Page 1 / 9</span><a class="btn btn-sm" href="/review?page=2&amp;per_page=7">Older →</a></span></div></div><div class="qlist"><a class="qrow" href="/review/a-guide-to-application-networking-basics"><span class="qthumb empty" aria-hidden="true"></span><span class="qbody"><span class="qtitle">A Guide to Application Networking Basics</span><span class="qmeta"><span class="badge badge-approved">approved</span><span class="badge badge-source">bytebytego</span><time datetime="2026-09-10T00:00:00+00:00">published 2026-09-10 07:00</time></span><span class="qpreview">From DNS to load balancers: the path a request takes before it reaches your code.</span></span><span class="qgo" aria-hidden="true">›</span></a><a class="qrow" href="/review/how-smart-model-routing-can-cut-llm"><span class="qthumb"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2VjZTkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZTZiNjQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjEzMCIgcj0iNzIiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMzAiLz48cmVjdCB4PSIyNzAiIHk9IjE5NiIgd2lkdGg9IjI1MCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNDAiLz48cmVjdCB4PSIyNzAiIHk9IjIyOCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMjgiLz48L3N2Zz4=" alt="" loading="lazy"></span><span class="qbody"><span class="qtitle">How Smart Model Routing Can Cut LLM Costs by 10X</span><span class="qmeta"><span class="badge badge-approved">approved</span><span class="badge badge-source">bytebytego</span><time datetime="2026-09-09T15:30:26+00:00">published 2026-09-09 22:30</time></span><span class="qpreview">Ứng dụng nào gắn LLM cũng có một thói quen: chọn model mạnh nhất rồi tống mọi request vào đó.</span></span><span class="qgo" aria-hidden="true">›</span></a><a class="qrow" href="/review/social-media-engagement-summer-2026"><span class="qthumb"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2VjZTkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZTZiNjQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjEzMCIgcj0iNzIiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMzAiLz48cmVjdCB4PSIyNzAiIHk9IjE5NiIgd2lkdGg9IjI1MCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNDAiLz48cmVjdCB4PSIyNzAiIHk9IjIyOCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMjgiLz48L3N2Zz4=" alt="" loading="lazy"></span><span class="qbody"><span class="qtitle">Social Media Engagement: summer 2026</span><span class="qmeta"><span class="badge badge-ai-draft">ai_draft</span><span class="badge badge-source">martinfowler</span><time datetime="2026-09-09T16:21:00+00:00">published 2026-09-09 23:21</time></span><span class="qpreview">LinkedIn cho engagement cao nhất. X đứng thứ hai. Bluesky và Mastodon gần như im lặng.</span></span><span class="qgo" aria-hidden="true">›</span></a><a class="qrow" href="/review/fragments-september-8"><span class="qthumb empty" aria-hidden="true"></span><span class="qbody"><span class="qtitle">Fragments: September 8</span><span class="qmeta"><span class="badge badge-ai-draft">ai_draft</span><span class="badge badge-source">martinfowler</span><time datetime="2026-09-08T15:22:00+00:00">published 2026-09-08 22:22</time></span><span class="qpreview">dealing with AI&#x27;s counterfeit utility, exasperated readers of LLMs, missing Creating Passionate Users</span></span><span class="qgo" aria-hidden="true">›</span></a><a class="qrow" href="/review/do-you-even-need-a-presentation"><span class="qthumb empty" aria-hidden="true"></span><span class="qbody"><span class="qtitle">Do you even need a presentation?</span><span class="qmeta"><span class="badge badge-ai-draft">ai_draft</span><span class="badge badge-source">martinfowler</span><time datetime="2026-09-08T13:42:00+00:00">published 2026-09-08 20:42</time></span><span class="qpreview">Most of the time, we shouldn&#x27;t use a presentation.</span></span><span class="qgo" aria-hidden="true">›</span></a><a class="qrow" href="/review/automatically-detecting-ai-text"><span class="qthumb empty" aria-hidden="true"></span><span class="qbody"><span class="qtitle">Automatically detecting AI text in my browser</span><span class="qmeta"><span class="badge badge-ai-draft">ai_draft</span><span class="badge badge-source">seangoedecke</span><time datetime="2026-09-08T00:00:00+00:00">published 2026-09-08 07:00</time></span><span class="qpreview">Automated AI text detection is currently an underserved niche.</span></span><span class="qgo" aria-hidden="true">›</span></a><a class="qrow" href="/review/nen-tang-hoc-tap-nao-cho-nguoi-di-lam"><span class="qthumb empty" aria-hidden="true"></span><span class="qbody"><span class="qtitle">Nền tảng học tập nào cho người đi làm bận rộn?</span><span class="qmeta"><span class="badge badge-ai-draft">ai_draft</span><span class="badge badge-source">atento-blog</span><time datetime="2026-09-06T02:15:38+00:00">published 2026-09-06 09:15</time></span><span class="qpreview">Ba tiêu chí để chọn một khoá học không phí thời gian: mật độ, phản hồi, và ứng dụng được ngay.</span></span><span class="qgo" aria-hidden="true">›</span></a></div></section></section><section class="sf-view" id="sf-draft"><header><div><a class="crumbs" href="/review">← Review queue</a><h1>Ứng dụng nào gắn LLM cũng có một thói quen: chọn model mạnh nhất rồi tống mọi r…</h1><div class="head-meta"><span class="badge badge-ai-draft">ai_draft</span><span class="badge badge-source">bytebytego</span><span>published 2026-09-09 22:30</span><a class="next" href="/review/do-you-even-need-a-presentation">Next draft →</a></div></div></header><div class="detail"><div class="stack"><figure class="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2VjZTkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZTZiNjQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjEzMCIgcj0iNzIiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMzAiLz48cmVjdCB4PSIyNzAiIHk9IjE5NiIgd2lkdGg9IjI1MCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNDAiLz48cmVjdCB4PSIyNzAiIHk9IjIyOCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMjgiLz48L3N2Zz4=" alt="How Smart Model Routing Can Cut LLM Costs by 10X" loading="lazy"></figure><section class="panel"><div class="panel-head"><span class="label">Compose</span><span class="pill">[Học cùng Atento]</span></div><div class="composer"><div class="notice notice-warn"><strong>AI tells to check</strong><ul class="lint-list"><li>Câu đối lập “không phải X mà là Y” xuất hiện nhiều lần — giữ lại một lần cho đắt.</li><li>Câu chốt trùng với một caption gần đây: “Routing tốt không phải chọn model mạnh nhất.” Đổi câu kết.</li></ul></div><p class="muted">A drawn plate, not the source post’s own — “Restore source image” below puts the original back.</p><form id="publish-form" class="form-block" method="post" action="/review/how-smart-model-routing-can-cut-llm/publish" data-private="false"><div class="field"><label for="caption">Caption · Vietnamese</label><textarea id="caption" name="caption" lang="vi">[Học cùng Atento]
+
+Ứng dụng nào gắn LLM cũng có một thói quen: chọn model mạnh nhất rồi tống mọi request vào đó.
+
+Một request kiểu “phân loại ticket này là billing hay technical” và một request kiểu “soát đống sổ sách tài chính lệch nhau” cần hai mức reasoning rất khác. Nhưng cả hai đều bay vào cùng một model đắt nhất — chẳng khác nào thuê một kiến trúc sư senior đi đổi tên file.
+
+Model routing đặt một router trước vài model: việc dễ đẩy sang model nhỏ, việc khó mới tới model mạnh. Trong ví dụ của bài, nếu 85% request chỉ cần model nhỏ, 10% cần model vừa và 5% cần model mạnh, chi phí trung bình có thể rơi xuống quanh mức 1/10.
+
+Nhưng tiết kiệm không phải chuyện đương nhiên. Nó phụ thuộc vào loại traffic, mức chênh giá giữa các model, và quan trọng nhất là router đoán đúng tới đâu.
+
+Routing tốt không phải chọn model mạnh nhất. Là chọn model rẻ nhất còn đủ sức làm đúng việc, và biết khi nào cần nâng cấp.</textarea><div class="countbar"><span id="caption-count" data-extra="76">1042</span>/ 3000 characters posted (caption + link + hashtags · LinkedIn max · target 1800)</div><div class="field-hint">The source link is posted for you as the closing line “Bài gốc: …” — a closing “đọc bài gốc ở comment” line is replaced by it.</div></div><div class="field"><label for="hashtags">Hashtags</label><input type="text" id="hashtags" name="hashtags" value="#Atento #fromfoundationtoexcellence #systemdesign"><div class="field-hint">Appended to the caption when posted. Space or comma separated.</div></div><div class="field"><span class="field-label">Destinations</span><div class="cmdbar"><label class="chip"><input type="checkbox" name="destinations" value="facebook" checked>Facebook<span class="count">· pending</span></label><label class="chip"><input type="checkbox" name="destinations" value="linkedin" checked>LinkedIn<span class="count">· pending</span></label></div><input type="hidden" name="destinations_field" value="1"><div class="field-hint">Every ticked platform posts separately, with its own button below.</div></div></form><div class="toolgroup" role="group" aria-label="Image tools"><span class="toolgroup-label">Image</span><div class="cmdbar"><form id="restore-image-form" method="post" action="/review/how-smart-model-routing-can-cut-llm/restore-image"><button type="submit" class="btn btn-quiet">Restore source image</button></form></div></div></div></section><section class="panel"><div class="panel-head"><span class="label">Preview</span><span class="pill">exactly what posts</span></div><div class="panel-body"><div class="post-preview"><div class="head"><span class="avatar" aria-hidden="true">A</span><span class="meta"><span class="name">Atento Education</span><span class="when">Just now · 🌐</span></span></div><div class="body" id="preview-body" lang="vi">[Học cùng Atento]
+
+Ứng dụng nào gắn LLM cũng có một thói quen: chọn model mạnh nhất rồi tống mọi request vào đó.
+
+Một request kiểu “phân loại ticket này là billing hay technical” và một request kiểu “soát đống sổ sách tài chính lệch nhau” cần hai mức reasoning rất khác. Nhưng cả hai đều bay vào cùng một model đắt nhất — chẳng khác nào thuê một kiến trúc sư senior đi đổi tên file.
+
+Model routing đặt một router trước vài model: việc dễ đẩy sang model nhỏ, việc khó mới tới model mạnh. Trong ví dụ của bài, nếu 85% request chỉ cần model nhỏ, 10% cần model vừa và 5% cần model mạnh, chi phí trung bình có thể rơi xuống quanh mức 1/10.
+
+Nhưng tiết kiệm không phải chuyện đương nhiên. Nó phụ thuộc vào loại traffic, mức chênh giá giữa các model, và quan trọng nhất là router đoán đúng tới đâu.
+
+Routing tốt không phải chọn model mạnh nhất. Là chọn model rẻ nhất còn đủ sức làm đúng việc, và biết khi nào cần nâng cấp.</div><div class="tags" id="preview-tags">#Atento #fromfoundationtoexcellence #systemdesign</div><img class="media" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2VjZTkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZTZiNjQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjEzMCIgcj0iNzIiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMzAiLz48cmVjdCB4PSIyNzAiIHk9IjE5NiIgd2lkdGg9IjI1MCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNDAiLz48cmVjdCB4PSIyNzAiIHk9IjIyOCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMjgiLz48L3N2Zz4=" alt="" loading="lazy"></div><p class="field-hint">The feed shows roughly the first two lines before “See more”.</p></div></section></div><div class="stack"><section class="panel"><div class="panel-head"><span class="label">Pipeline</span></div><div class="panel-body"><div class="stepper"><div class="step is-done"><span class="step-dot" aria-hidden="true">✓</span><span class="step-name">Extracted<span class="small">queued from bytebytego</span></span></div><div class="step is-now"><span class="step-dot" aria-hidden="true">●</span><span class="step-name">AI draft<span class="small">caption written · waiting on you</span></span></div><div class="step"><span class="step-dot" aria-hidden="true">·</span><span class="step-name">Approved<span class="small">not yet</span></span></div><div class="step"><span class="step-dot" aria-hidden="true">·</span><span class="step-name">Posted<span class="small">not yet</span></span></div></div></div></section><aside class="panel"><div class="rail-block"><span class="section-label">Source</span><p>How Smart Model Routing Can Cut LLM Costs by 10X</p><p><a href="https://blog.bytebytego.com/p/how-smart-model-routing-can-cut-llm">https://blog.bytebytego.com/p/how-smart-model-routing-can-cut-llm</a></p><p class="muted">Published 2026-09-09 22:30</p><p class="excerpt">Cost reduction isn&#x27;t a given. It also depends on the types of requests the application receives and how well the routing system performs.</p></div><div class="rail-block"><span class="section-label">Notes</span><p class="notes">Register technical (giọng Dũng), format D (đám đông rồi lật), drama vừa. Có nêu trade-off under/over-routing để không hype con số 10x.</p></div><div class="rail-block"><span class="section-label">CTA · review only, not posted</span><p class="excerpt">Bạn đang chọn model cho từng loại việc theo cách nào?</p></div></aside></div></div><p class="field-hint">Approve &amp; schedule queues this for the next slot (2026-09-10 19:51); Post now sends it immediately.</p><div class="action-bar"><button type="submit" form="publish-form" class="btn-primary" name="destination" value="facebook" data-dest="Facebook">Post to Facebook</button><button type="submit" form="publish-form" class="btn" name="destination" value="linkedin" data-dest="LinkedIn">Post to LinkedIn</button><button type="submit" form="publish-form" name="approve" value="1" class="btn">Approve &amp; schedule</button><button type="submit" form="publish-form" formaction="/review/how-smart-model-routing-can-cut-llm/save" name="save" value="1" class="btn btn-quiet">Save</button><span class="hint">This publishes to Facebook, LinkedIn — one platform per button.</span><span class="spacer"></span><form id="reject-form" method="post" action="/review/how-smart-model-routing-can-cut-llm/reject"><button type="submit" class="btn btn-danger">Reject</button></form></div><p class="muted">Publishing is human-gated: only the buttons on this page send anything.</p></section><section class="sf-view" id="sf-post-queue"><header><div><h1>Post queue</h1><div class="sub">2 approved · next post 2026-09-10 19:51 +07 generated 2026-09-10 12:00 +07</div></div><div class="cmdbar"><form method="post" action="/publish/run"><input type="hidden" name="next" value="/queue#post-queue"><button type="submit">Post approved now</button></form></div></header><section class="panel" id="post-queue"><div class="panel-head"><span class="label">Queue</span></div><div class="qlist" id="post-queue-list"><div class="qrow qrow-manage" data-draft-id="a-guide-to-application-networking-basics"><a class="qrow-main" href="/review/a-guide-to-application-networking-basics" draggable="false"><span class="qthumb empty" aria-hidden="true"></span><span class="qbody"><span class="qtitle">A Guide to Application Networking Basics</span><span class="qmeta"><span class="pill is-next">Next to post</span><span class="badge badge-source">bytebytego</span><span class="pill"><span class="dot dot-warn" aria-hidden="true"></span>Facebook · pending</span><span class="pill"><span class="dot dot-warn" aria-hidden="true"></span>LinkedIn · pending</span><time datetime="2026-09-10T00:00:00+00:00">published 2026-09-10 07:00</time></span><span class="qpreview">From DNS to load balancers: the path a request takes before it reaches your code.</span></span><span class="qgo" aria-hidden="true">›</span></a><div class="qmove"><span class="qgrip" role="img" aria-label="Drag to reorder" title="Drag to reorder">⠿</span><span class="pill">#1 / 2</span><form method="post" action="/queue/a-guide-to-application-networking-basics/move"><input type="hidden" name="next" value="/queue#post-queue"><button type="submit" name="direction" value="top" class="btn btn-sm" aria-label="Move to the top of the queue" disabled>Top</button><button type="submit" name="direction" value="up" class="btn btn-sm" aria-label="Move up one place in the queue" disabled>Up</button><button type="submit" name="direction" value="down" class="btn btn-sm" aria-label="Move down one place in the queue">Down</button></form><form method="post" action="/queue/a-guide-to-application-networking-basics/publish" onsubmit="return confirm('Post this publicly to Facebook?');"><input type="hidden" name="next" value="/queue#post-queue"><input type="hidden" name="destination" value="facebook"><button type="submit" class="btn btn-sm" title="Post to Facebook" aria-label="Post now to Facebook"><span aria-hidden="true">f</span></button></form><form method="post" action="/queue/a-guide-to-application-networking-basics/publish" onsubmit="return confirm('Post this publicly to LinkedIn?');"><input type="hidden" name="next" value="/queue#post-queue"><input type="hidden" name="destination" value="linkedin"><button type="submit" class="btn btn-sm" title="Post to LinkedIn" aria-label="Post now to LinkedIn"><span aria-hidden="true">in</span></button></form></div></div><div class="qrow qrow-manage" data-draft-id="how-smart-model-routing-can-cut-llm"><a class="qrow-main" href="/review/how-smart-model-routing-can-cut-llm" draggable="false"><span class="qthumb"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2VjZTkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZTZiNjQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjEzMCIgcj0iNzIiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMzAiLz48cmVjdCB4PSIyNzAiIHk9IjE5NiIgd2lkdGg9IjI1MCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNDAiLz48cmVjdCB4PSIyNzAiIHk9IjIyOCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMjgiLz48L3N2Zz4=" alt="" loading="lazy"></span><span class="qbody"><span class="qtitle">How Smart Model Routing Can Cut LLM Costs by 10X</span><span class="qmeta"><span class="badge badge-source">bytebytego</span><span class="pill"><span class="dot dot-warn" aria-hidden="true"></span>Facebook · pending</span><span class="pill"><span class="dot dot-warn" aria-hidden="true"></span>LinkedIn · pending</span><time datetime="2026-09-09T15:30:26+00:00">published 2026-09-09 22:30</time></span><span class="qpreview">Ứng dụng nào gắn LLM cũng có một thói quen: chọn model mạnh nhất rồi tống mọi request vào đó.</span></span><span class="qgo" aria-hidden="true">›</span></a><div class="qmove"><span class="qgrip" role="img" aria-label="Drag to reorder" title="Drag to reorder">⠿</span><span class="pill">#2 / 2</span><form method="post" action="/queue/how-smart-model-routing-can-cut-llm/move"><input type="hidden" name="next" value="/queue#post-queue"><button type="submit" name="direction" value="top" class="btn btn-sm" aria-label="Move to the top of the queue">Top</button><button type="submit" name="direction" value="up" class="btn btn-sm" aria-label="Move up one place in the queue">Up</button><button type="submit" name="direction" value="down" class="btn btn-sm" aria-label="Move down one place in the queue" disabled>Down</button></form><form method="post" action="/queue/how-smart-model-routing-can-cut-llm/publish" onsubmit="return confirm('Post this publicly to Facebook?');"><input type="hidden" name="next" value="/queue#post-queue"><input type="hidden" name="destination" value="facebook"><button type="submit" class="btn btn-sm" title="Post to Facebook" aria-label="Post now to Facebook"><span aria-hidden="true">f</span></button></form><form method="post" action="/queue/how-smart-model-routing-can-cut-llm/publish" onsubmit="return confirm('Post this publicly to LinkedIn?');"><input type="hidden" name="next" value="/queue#post-queue"><input type="hidden" name="destination" value="linkedin"><button type="submit" class="btn btn-sm" title="Post to LinkedIn" aria-label="Post now to LinkedIn"><span aria-hidden="true">in</span></button></form></div></div></div><div class="qfoot"><span>Drag a row, or use Top / Up / Down, to set what posts first.</span><form method="post" action="/queue/reset"><input type="hidden" name="next" value="/queue#post-queue"><button type="submit" class="btn btn-sm btn-quiet">Reset order</button></form></div></section></section><section class="sf-view" id="sf-published"><header><div><h1>Published</h1><div class="sub">2 post(s) · generated 2026-09-10 12:00 +07</div></div></header><section class="panel"><div class="panel-head"><span class="label">Audit log</span><span class="pill">2 record(s)</span></div><div class="panel-body"><table><thead><tr><th>When</th><th>Source</th><th>Destination</th><th>Post</th></tr></thead><tbody><tr><td>2026-09-07 20:04</td><td>martinfowler</td><td>facebook</td><td></td></tr><tr><td>2026-09-09 19:51</td><td><a href="https://blog.bytebytego.com/p/a-guide-to-application-networking">bytebytego</a></td><td>facebook</td><td><a href="https://www.facebook.com/1148652808337860_122135960000000001">https://www.facebook.com/1148652808337860_122135960000000001</a></td></tr></tbody></table></div></section></section><section class="sf-view" id="sf-status"><header><div><h1>Status</h1><div class="sub">generated 2026-09-10 12:00 +07</div></div></header><div class="cards"><div class="card"><div class="num">61</div><div class="label">Open drafts</div><div class="sub">62 total</div></div><div class="card"><div class="num">1</div><div class="label">Published</div></div><div class="card"><div class="num">62</div><div class="label">Seen items</div></div></div><div class="cols"><div class="stack"><section class="panel"><div class="panel-head"><span class="label">Health</span><span class="pill"><span class="dot dot-warn"></span>2 issue(s)</span></div><div class="attn"><div class="attn-row"><span class="attn-ico warn" aria-hidden="true">!</span><span class="attn-text"><strong>LinkedIn gateway unreachable</strong><span class="small">linkedin: cannot reach the gateway: connection refused · critical</span></span><a class="btn btn-quiet btn-sm" href="/status">Inspect</a></div><div class="attn-row"><span class="attn-ico warn" aria-hidden="true">!</span><span class="attn-text"><strong>Nothing published recently</strong><span class="small">no public post for 2.1 d while 2 approved draft(s) wait · warning</span></span><a class="btn btn-quiet btn-sm" href="/status">Inspect</a></div></div></section><section class="panel"><div class="panel-head"><span class="label">Token</span></div><div class="panel-body"><dl class="kv"><div class="kv-row"><dt>Status</dt><dd><span class="badge badge-valid">valid</span></dd></div><div class="kv-row"><dt>Expires</dt><dd>2026-11-10 04:12 +07 (in 59 day(s))</dd></div><div class="kv-row"><dt>Checked</dt><dd>2026-09-10 07:00:00</dd></div><div class="kv-row"><dt>Type</dt><dd>PAGE</dd></div><div class="kv-row"><dt>Permissions</dt><dd>3 granted</dd></div></dl></div></section><section class="panel"><div class="panel-head"><span class="label">LinkedIn</span></div><div class="panel-body"><div><dl class="kv"><div class="kv-row"><dt>Status</dt><dd><span class="badge badge-valid">valid</span></dd></div><div class="kv-row"><dt>Session</dt><dd>session: saved 2026-09-10 13:42 +07 cookie(s))</dd></div><div class="kv-row"><dt>Session check</dt><dd>ok (follow run reached LinkedIn, 2026-09-10T10:00:23)</dd></div><div class="kv-row"><dt>Page posts</dt><dd><a href="https://www.linkedin.com/company/125004230/admin/page-posts/published/">https://www.linkedin.com/company/125004230/admin/page-posts/published/</a></dd></div><div class="kv-row"><dt>Kill switch</dt><dd>off</dd></div><div class="kv-row"><dt>Checked</dt><dd>2026-09-10 07:00:00</dd></div></dl></div><table><thead><tr><th>Flow</th><th>Sent today</th><th>Day left</th><th>Week left</th></tr></thead><tbody><tr><td>connect</td><td>0</td><td>30</td><td>20</td></tr><tr><td>follow</td><td>0</td><td>10</td><td>50</td></tr></tbody></table><table><thead><tr><th>Flow</th><th>Schedule</th><th>Next run</th></tr></thead><tbody><tr><td>connect</td><td>09:30</td><td>2026-09-10 09:30</td></tr><tr><td>follow</td><td>10:00</td><td>2026-09-10 10:00</td></tr></tbody></table></div></section><section class="panel"><div class="panel-head"><span class="label">Schedules</span></div><div class="sched"><div class="sched-row"><span class="dot-ok" aria-hidden="true"></span><span class="sched-name">Feed refresh<span class="small">last run ok · last 2026-09-10 07:00:00 · at 07:00, 19:00</span></span><span class="sched-when">next 2026-09-10 19:00</span></div><div class="sched-row"><span class="dot-ok" aria-hidden="true"></span><span class="sched-name">Source scan<span class="small">last run ok · last 2026-09-10 06:00:00 · at 06:00</span></span><span class="sched-when">next 2026-09-11 06:00</span></div><div class="sched-row"><span class="dot-warn" aria-hidden="true"></span><span class="sched-name">Post schedule<span class="small">not run yet · last — · at 19:30-21:00 · next up A Guide to Application Networking Basics (a-guide-to-application-networking-basics)</span></span><span class="sched-when">next 2026-09-10 19:51</span></div></div></section><section class="panel"><div class="panel-head"><span class="label">Sources</span></div><div class="panel-body"><table><thead><tr><th>Name</th><th>Type</th><th>URL</th><th>Lang</th></tr></thead><tbody><tr><td>atento-blog</td><td>index</td><td><a href="https://atento.vn/blog">https://atento.vn/blog</a></td><td>vi</td></tr><tr><td>bytebytego</td><td>rss</td><td><a href="https://blog.bytebytego.com/feed">https://blog.bytebytego.com/feed</a></td><td>en</td></tr><tr><td>martinfowler</td><td>rss</td><td><a href="https://martinfowler.com/feed.atom">https://martinfowler.com/feed.atom</a></td><td>en</td></tr><tr><td>seangoedecke</td><td>rss</td><td><a href="https://www.seangoedecke.com/rss.xml">https://www.seangoedecke.com/rss.xml</a></td><td>en</td></tr><tr><td>netflix-tech-blog</td><td>rss</td><td><a href="https://netflixtechblog.com/feed">https://netflixtechblog.com/feed</a></td><td>en</td></tr></tbody></table></div></section></div><div class="stack"><section class="panel"><div class="panel-head"><span class="label">Drafts by state</span></div><div class="panel-body"><table><thead><tr><th>State</th><th>Count</th></tr></thead><tbody><tr><td>ai_draft</td><td>59</td></tr><tr><td>approved</td><td>2</td></tr><tr><td>extracted</td><td>0</td></tr><tr><td>posted</td><td>1</td></tr><tr><td>rejected</td><td>0</td></tr></tbody></table></div></section><section class="panel"><div class="panel-head"><span class="label">Destinations</span></div><div class="panel-body"><table><thead><tr><th>Name</th><th>Label</th><th>Routed</th><th>Configured</th></tr></thead><tbody><tr><td>facebook</td><td>Facebook</td><td>yes</td><td>yes</td></tr><tr><td>linkedin</td><td>LinkedIn</td><td>yes</td><td>yes</td></tr></tbody></table></div></section><section class="panel"><div class="panel-head"><span class="label">Publishing</span></div><div class="panel-body"><table><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody><tr><td>enabled</td><td>True</td></tr><tr><td>routed</td><td>facebook, linkedin</td></tr><tr><td>min interval (days)</td><td>2</td></tr><tr><td>interval remaining (days)</td><td>0</td></tr><tr><td>approved waiting</td><td>2</td></tr><tr><td>next up</td><td>A Guide to Application Networking Basics (a-guide-to-application-networking-basics)</td></tr><tr><td>post at</td><td>19:30-21:00</td></tr><tr><td>post per slot</td><td>1</td></tr></tbody></table></div></section></div></div></section><section class="sf-view" id="sf-feed"><header><div><h1>Atento Education</h1><div class="sub">3 most recent post(s) · cached 2026-09-10 12:00 +07</div></div></header><section class="panel"><div class="panel-head"><span class="label">Page feed</span></div><div class="qlist"><a class="qrow" href="https://www.facebook.com/1148652808337860_122135960000000001"><span class="qthumb"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2VjZTkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZTZiNjQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjEzMCIgcj0iNzIiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMzAiLz48cmVjdCB4PSIyNzAiIHk9IjE5NiIgd2lkdGg9IjI1MCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNDAiLz48cmVjdCB4PSIyNzAiIHk9IjIyOCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMjgiLz48L3N2Zz4=" alt="" loading="lazy"></span><span class="qbody"><span class="qtitle">Ai cũng nói: muốn làm tốt thì phải hiểu hết codebase của mình. Ở codebase nhỏ,…</span><span class="qmeta"><span class="pill">[Học cùng Atento]</span><time datetime="2026-09-09T12:51:00+00:00">2026-09-09 19:51 +07</time></span></span><span class="qgo" aria-hidden="true">›</span></a><a class="qrow" href="https://www.facebook.com/1148652808337860_122135000000000002"><span class="qthumb empty" aria-hidden="true"></span><span class="qbody"><span class="qtitle">Giờ này chiều mai là seminar “Agentic AI for business: from idea to product” đã…</span><span class="qmeta"><span class="pill">[Đọc báo cùng Atento]</span><time datetime="2026-09-04T08:01:00+00:00">2026-09-04 15:01 +07</time></span></span><span class="qgo" aria-hidden="true">›</span></a><a class="qrow" href="https://www.facebook.com/1148652808337860_122135000000000003"><span class="qthumb empty" aria-hidden="true"></span><span class="qbody"><span class="qtitle">(no text — added_photos post)</span><span class="qmeta"><time datetime="2026-08-28T04:47:00+00:00">2026-08-28 11:47 +07</time></span></span><span class="qgo" aria-hidden="true">›</span></a></div></section></section><section class="sf-view" id="sf-foundations"><div class="sf-grid"><div class="stack"><section class="panel"><div class="panel-head"><span class="label">Colour tokens</span></div><div class="panel-body"><div class="sf-swatches"><div class="sf-swatch"><span class="sf-chip" style="background: var(--bg)"></span><span class="sf-swatch-text"><span class="sf-token">--bg</span><span class="sf-desc">App background</span></span></div><div class="sf-swatch"><span class="sf-chip" style="background: var(--surface)"></span><span class="sf-swatch-text"><span class="sf-token">--surface</span><span class="sf-desc">Panel / card surface</span></span></div><div class="sf-swatch"><span class="sf-chip" style="background: var(--surface-2)"></span><span class="sf-swatch-text"><span class="sf-token">--surface-2</span><span class="sf-desc">Inset surface, hover</span></span></div><div class="sf-swatch"><span class="sf-chip" style="background: var(--border)"></span><span class="sf-swatch-text"><span class="sf-token">--border</span><span class="sf-desc">Hairline divider</span></span></div><div class="sf-swatch"><span class="sf-chip" style="background: var(--border-strong)"></span><span class="sf-swatch-text"><span class="sf-token">--border-strong</span><span class="sf-desc">Control edge, emphasis</span></span></div><div class="sf-swatch"><span class="sf-chip" style="background: var(--fg)"></span><span class="sf-swatch-text"><span class="sf-token">--fg</span><span class="sf-desc">Primary ink</span></span></div><div class="sf-swatch"><span class="sf-chip" style="background: var(--ink-2)"></span><span class="sf-swatch-text"><span class="sf-token">--ink-2</span><span class="sf-desc">Secondary ink</span></span></div><div class="sf-swatch"><span class="sf-chip" style="background: var(--muted)"></span><span class="sf-swatch-text"><span class="sf-token">--muted</span><span class="sf-desc">Muted ink / captions</span></span></div><div class="sf-swatch"><span class="sf-chip" style="background: var(--accent)"></span><span class="sf-swatch-text"><span class="sf-token">--accent</span><span class="sf-desc">Signal: primary action + focus</span></span></div><div class="sf-swatch"><span class="sf-chip" style="background: var(--accent-2)"></span><span class="sf-swatch-text"><span class="sf-token">--accent-2</span><span class="sf-desc">Signal hover</span></span></div><div class="sf-swatch"><span class="sf-chip" style="background: var(--accent-soft)"></span><span class="sf-swatch-text"><span class="sf-token">--accent-soft</span><span class="sf-desc">Signal tint surface</span></span></div><div class="sf-swatch"><span class="sf-chip" style="background: var(--accent-fg)"></span><span class="sf-swatch-text"><span class="sf-token">--accent-fg</span><span class="sf-desc">Text on the signal</span></span></div><div class="sf-swatch"><span class="sf-chip" style="background: var(--ok)"></span><span class="sf-swatch-text"><span class="sf-token">--ok</span><span class="sf-desc">Success state</span></span></div><div class="sf-swatch"><span class="sf-chip" style="background: var(--warn)"></span><span class="sf-swatch-text"><span class="sf-token">--warn</span><span class="sf-desc">Warning state</span></span></div><div class="sf-swatch"><span class="sf-chip" style="background: var(--danger)"></span><span class="sf-swatch-text"><span class="sf-token">--danger</span><span class="sf-desc">Danger state</span></span></div></div></div></section><section class="panel"><div class="panel-head"><span class="label">Badges</span></div><div class="panel-body"><div class="sf-row"><span class="badge badge-extracted">extracted</span><span class="badge badge-ai-draft">ai_draft</span><span class="badge badge-approved">approved</span><span class="badge badge-posted">posted</span><span class="badge badge-rejected">rejected</span><span class="badge badge-valid">valid</span><span class="badge badge-invalid">invalid</span><span class="badge badge-unknown">unknown</span><span class="badge badge-running">running</span><span class="badge badge-done">done</span><span class="badge badge-no-change">no change</span><span class="badge badge-skipped">skipped</span><span class="badge badge-failed">failed</span><span class="badge badge-public">public</span><span class="badge badge-private">private</span></div></div></section><section class="panel"><div class="panel-head"><span class="label">Buttons</span></div><div class="panel-body"><div class="sf-row"><button type="button" class="btn btn-primary">Primary action</button><button type="button" class="btn">Secondary</button><button type="button" class="btn btn-quiet">Quiet</button><button type="button" class="btn btn-danger">Danger</button><button type="button" class="btn btn-sm">Small</button><button type="button" class="btn" disabled>Disabled</button></div></div></section><section class="panel"><div class="panel-head"><span class="label">Form fields</span></div><div class="panel-body"><div class="field"><label for="sf-caption">Caption · Vietnamese</label><textarea id="sf-caption" lang="vi">Một caption mẫu để xem kiểu chữ và khoảng cách trong ô nhập liệu.</textarea><div class="field-hint">Helper text under a field, muted and small.</div></div><div class="field"><label for="sf-tags">Hashtags</label><input type="text" id="sf-tags" value="#Atento #systemdesign"></div><div class="countbar"><span>1,270</span>/ 3,000 characters posted (caption + link + hashtags · LinkedIn max · target 1,800)</div></div></section><section class="panel"><div class="panel-head"><span class="label">Pipeline strip</span></div><div class="panel-body"><div class="pipeline" role="group" aria-label="Pipeline stages"><div class="stage"><div class="stage-name"><span class="dot dot-ok"></span>Sources</div><div class="stage-num">5</div><div class="stage-sub">feeds watched</div></div><div class="stage is-focus"><div class="stage-name"><span class="dot dot-warn"></span>Queue</div><div class="stage-num">61</div><div class="stage-sub">waiting for review</div></div><div class="stage"><div class="stage-name"><span class="dot dot-ok"></span>Approved</div><div class="stage-num">1</div><div class="stage-sub">ready</div></div><div class="stage"><div class="stage-name"><span class="dot dot-ok"></span>Published</div><div class="stage-num">1</div><div class="stage-sub">all time</div></div></div></div></section></div><div class="stack"><section class="panel"><div class="panel-head"><span class="label">Notices</span></div><div class="panel-body"><div class="notice" role="status">Informational — a neutral update.</div><div class="notice notice-ok" role="status">Success — the action completed.</div><div class="notice notice-warn" role="status">Warning — proceed with care.</div><div class="notice notice-error" role="status">Error — the action failed.</div><div class="notice notice-warn"><strong>Private mode</strong>: posts are unpublished and visible to page admins only.</div></div></section><section class="panel"><div class="panel-head"><span class="label">Dots &amp;amp; pills</span></div><div class="panel-body"><div class="sf-row"><span class="pill"><span class="dot dot-ok"></span>ok</span><span class="pill"><span class="dot dot-warn"></span>warning</span><span class="pill"><span class="dot dot-danger"></span>failed</span><span class="pill">3 items</span></div></div></section><section class="panel"><div class="panel-head"><span class="label">Segmented control &amp;amp; chips</span></div><div class="panel-body"><div class="filters"><div class="filter-row"><span class="filter-label">Status</span><span class="seg"><a class="seg-item" href="#sf-review">All <span class="count">61</span></a><a class="seg-item" href="#sf-review" aria-current="true">AI draft <span class="count">60</span></a><a class="seg-item" href="#sf-review">Approved <span class="count">1</span></a></span></div><div class="filter-row"><span class="filter-label">Source</span><a class="chip chip-active" href="#sf-review">All <span class="count">61</span></a><a class="chip" href="#sf-review">bytebytego <span class="count">12</span></a><a class="chip" href="#sf-review">seangoedecke <span class="count">29</span></a></div></div></div></section><section class="panel"><div class="panel-head"><span class="label">Table</span></div><div class="panel-body"><table><thead><tr><th>When</th><th>Source</th><th>Destination</th></tr></thead><tbody><tr><td>2026-09-09 19:51</td><td>bytebytego</td><td>facebook</td></tr><tr><td>2026-09-07 20:04</td><td>martinfowler</td><td>facebook</td></tr></tbody></table></div></section><section class="panel"><div class="panel-head"><span class="label">Stepper</span></div><div class="panel-body"><div class="stepper"><div class="step is-done"><span class="step-dot" aria-hidden="true">✓</span><span class="step-name">Extracted<span class="small">queued from bytebytego</span></span></div><div class="step is-now"><span class="step-dot" aria-hidden="true">●</span><span class="step-name">AI draft<span class="small">caption written · waiting on you</span></span></div><div class="step"><span class="step-dot" aria-hidden="true">·</span><span class="step-name">Approved<span class="small">not yet</span></span></div><div class="step"><span class="step-dot" aria-hidden="true">·</span><span class="step-name">Posted<span class="small">not yet</span></span></div></div></div></section><section class="panel"><div class="panel-head"><span class="label">Scheduler rows &amp;amp; key / value</span></div><div class="panel-body"><div class="sched"><div class="sched-row"><span class="dot dot-ok" aria-hidden="true"></span><span class="sched-name">Feed refresh<span class="small">last run ok</span></span><span class="sched-when">next 19:00</span></div><div class="sched-row"><span class="dot dot-warn" aria-hidden="true"></span><span class="sched-name">Post schedule<span class="small">not run yet</span></span><span class="sched-when">next 19:51</span></div></div><dl class="kv"><div class="kv-row"><dt>Seen items</dt><dd>62</dd></div><div class="kv-row"><dt>Open drafts</dt><dd>61</dd></div><div class="kv-row"><dt>Published</dt><dd>1</dd></div></dl></div></section></div></div></section>
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".sf-tab"));
+  var views = Array.prototype.slice.call(document.querySelectorAll(".sf-view"));
+  function show(key) {
+    views.forEach(function (view) {
+      view.classList.toggle("is-active", view.id === "sf-" + key);
+    });
+    tabs.forEach(function (tab) {
+      tab.setAttribute("aria-current", tab.dataset.view === key ? "true" : "false");
+    });
+    window.scrollTo({ top: 0 });
+  }
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () { show(tab.dataset.view); });
+  });
+})();
+</script>
+</body>
+</html>

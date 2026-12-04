@@ -1,0 +1,4 @@
+/target/
+data/
+credentials.yaml
+credentials.yaml*
